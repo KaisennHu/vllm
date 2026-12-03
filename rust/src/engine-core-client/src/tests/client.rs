@@ -2892,6 +2892,9 @@ fn python_msgpack_fixtures_match_rust_encoding() {
                         new_sampling_mask: None,
                         spec_decode_metrics: None,
                         prompt_token_id_logprobs: None,
+                        remaining_prefill_tokens: Some(
+                            4,
+                        ),
                     },
                 ],
                 scheduler_stats: None,

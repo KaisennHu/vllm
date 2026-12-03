@@ -637,6 +637,7 @@ mod tests {
                 sampling_mask: None,
                 spec_decode_metrics: None,
                 weight_versions: None,
+                remaining_prefill_tokens: None,
             }),
             Ok(GenerateOutput {
                 request_id: String::new(),
@@ -654,6 +655,7 @@ mod tests {
                 sampling_mask: None,
                 spec_decode_metrics: None,
                 weight_versions: None,
+                remaining_prefill_tokens: None,
             }),
         ]);
 
@@ -741,6 +743,7 @@ mod tests {
             sampling_mask: None,
             spec_decode_metrics: None,
             weight_versions: None,
+            remaining_prefill_tokens: None,
         }
     }
 
@@ -762,6 +765,18 @@ mod tests {
         .try_collect()
         .await
         .expect("collect chunks")
+    }
+
+    #[tokio::test]
+    async fn generate_chunk_stream_ignores_prefill_progress() {
+        let mut progress = stream_output(None, Vec::new(), None);
+        progress.remaining_prefill_tokens = Some(16);
+        let output = stream_output(Some(&[11]), vec![33], Some(FinishReason::Length));
+
+        let chunks = collect_chunks(vec![progress, output], true, None).await;
+
+        assert_eq!(chunks.len(), 1);
+        assert_eq!(chunks[0].choices[0].token_ids, vec![33]);
     }
 
     #[tokio::test]

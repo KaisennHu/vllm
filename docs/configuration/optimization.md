@@ -79,6 +79,10 @@ llm = LLM(model="meta-llama/Llama-3.1-8B-Instruct", max_num_batched_tokens=16384
 
 See related papers for more details (<https://arxiv.org/pdf/2401.08671> or <https://arxiv.org/pdf/2308.16369>).
 
+## Prefill Progress
+
+`--enable-prefill-progress` reports each request's remaining prefill tokens on its gRPC generation stream. A router can use these reports to track remaining work for running requests. Reporting is off by default and requires the Rust frontend (`VLLM_USE_RUST_FRONTEND=1` with `--grpc-port`).
+
 ## Parallelism Strategies
 
 vLLM supports multiple parallelism strategies that can be combined to optimize performance across different hardware configurations.

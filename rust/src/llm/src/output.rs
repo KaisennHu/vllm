@@ -183,6 +183,7 @@ pub struct GenerateOutput {
     pub spec_decode_metrics: Option<Box<RequestSpecDecodeMetrics>>,
     /// Weight-version spans over all output tokens, set on terminal outputs only.
     pub weight_versions: Option<Vec<WeightVersionSpan>>,
+    pub remaining_prefill_tokens: Option<u64>,
 }
 
 impl GenerateOutput {
@@ -237,6 +238,9 @@ impl GenerateOutput {
         self.ec_transfer_params = next.ec_transfer_params;
         self.spec_decode_metrics = next.spec_decode_metrics;
         self.weight_versions = next.weight_versions;
+        if next.remaining_prefill_tokens.is_some() {
+            self.remaining_prefill_tokens = next.remaining_prefill_tokens;
+        }
     }
 }
 
@@ -266,6 +270,7 @@ impl GenerateOutput {
             sampling_mask: None,
             spec_decode_metrics: None,
             weight_versions: None,
+            remaining_prefill_tokens: None,
         }
     }
 }
@@ -350,6 +355,10 @@ impl GenerateOutputStream {
 
         let raw = raw.output;
 
+        let progress_only = raw.remaining_prefill_tokens.is_some()
+            && raw.new_token_ids.is_empty()
+            && raw.finish_reason.is_none();
+
         // Populate the one-time prompt info on the first output.
         if let Some(info) = &mut self.pending_prompt_info
             && info.prompt_logprobs.is_none()
@@ -392,7 +401,11 @@ impl GenerateOutputStream {
 
         let output = GenerateOutput {
             request_id: raw.request_id,
-            prompt_info: self.pending_prompt_info.take(),
+            prompt_info: if progress_only {
+                None
+            } else {
+                self.pending_prompt_info.take()
+            },
             token_ids: raw.new_token_ids,
             logprobs,
             finish_reason,
@@ -402,6 +415,7 @@ impl GenerateOutputStream {
             sampling_mask,
             spec_decode_metrics: raw.spec_decode_metrics,
             weight_versions,
+            remaining_prefill_tokens: raw.remaining_prefill_tokens,
         };
 
         Ok(output)

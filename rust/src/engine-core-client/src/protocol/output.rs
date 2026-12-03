@@ -143,6 +143,8 @@ pub struct EngineCoreOutput {
     /// the first output of a request that asked for them.
     #[serde(default)]
     pub prompt_token_id_logprobs: Option<Box<WireNdArray>>,
+    #[serde(default)]
+    pub remaining_prefill_tokens: Option<u64>,
 }
 
 /// Raw per-sequence speculative-decoding accumulator.
@@ -556,6 +558,7 @@ mod tests {
                             new_sampling_mask: None,
                             spec_decode_metrics: None,
                             prompt_token_id_logprobs: None,
+                            remaining_prefill_tokens: None,
                         },
                     ],
                     scheduler_stats: None,
